@@ -4,13 +4,13 @@
 
 Before you start, make sure you have:
 
-- [ ] **Claude Code** installed and working
+- [ ] **Claude Code** installed and working (or any agent that reads `AGENTS.md`)
 - [ ] A **Monday.com workspace** with iteration (tasks) and sprints boards
 - [ ] A **Slack channel** for your team
 - [ ] At least **one system** your team owns (a service, platform, tool, or workflow - see `systems/README.md` for examples by team type)
 - [ ] A **champion** - someone willing to drive adoption for the first 2 weeks (usually the team lead)
 
-## Quickstart (3 Steps)
+## Quickstart (4 Steps)
 
 ### 1. Create a new repo on GitHub
 
@@ -25,7 +25,17 @@ npx degit michaelimas1/team-context-template/template . && git add -A && git com
 
 This copies all the template files into your repo without git history.
 
-### 3. Open Claude Code and say: "set up my team context"
+### 3. Activate the git hooks
+
+```bash
+git config core.hooksPath .githooks
+```
+
+One command, once per clone, per person. It turns on the pre-commit secret scanner that ships
+in `.githooks/`. Without it the hook file sits there doing nothing. `/setup` runs this for you,
+but teammates who clone later won't see that prompt, so put it in your onboarding notes.
+
+### 4. Open Claude Code and say: "set up my team context"
 
 The `/setup` skill will ask what kind of team you are, then walk you through filling in all the placeholders interactively. It adapts to your team type - engineering teams get GitHub and PagerDuty questions, other teams get a streamlined flow focused on Monday boards and Slack.
 
@@ -35,9 +45,14 @@ That's it. After setup, try saying "good morning" for your first morning brief.
 
 ### After setup (5 min)
 
-Say "what skills do you have?" to verify everything loaded. You should see: retro, health-check, team-intro, list-skills, curious-intern, good-morning, and pm-story.
+Say "what skills do you have?" to verify everything loaded. You should see: retro, health-check, team-intro, list-skills, good-morning, pm-story, unslop, and upgrade-template.
 
 ### Write your first system doc (20 min)
+
+Every doc you add must be listed in its folder's `index.md`. That catalog is how the agent finds
+the file without reading the whole folder, and CI fails any PR that skips it. `/retro` and
+`/setup` handle this for you; do it by hand if you write a doc yourself.
+
 
 Pick your most critical system. Tell Claude:
 
@@ -92,7 +107,7 @@ Fill in:
 
 ### Week 4: Health check and retrospective
 
-Run `/health-check` to see what's stale or incomplete. Run `/curious-intern` to extract tribal knowledge you haven't documented yet. Review what's working and what's not.
+Run `/health-check` to see what's stale or incomplete. Then run `/retro` and say "interview me" to extract tribal knowledge you haven't documented yet. Review what's working and what's not.
 
 ## Decision Trees
 
@@ -243,6 +258,9 @@ Review your team context health quarterly:
 ### Staying Current
 
 - Run `/health-check` monthly
-- Run `/curious-intern` after major system changes
+- Run `/upgrade-template` every few months to pull improvements from the upstream template
+- Run `/retro` in mine-me mode ("interview me") after major system changes
 - Update `last-reviewed` dates when you verify a system doc
 - Delete example system docs (`_example-*`) once you have real ones
+- Watch `CLAUDE.md`'s line count. It loads on every session, CI enforces a budget, and the usual
+  cause of growth is a list that should have been an `index.md`

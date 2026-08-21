@@ -1,4 +1,19 @@
+# Local agent state
 .planning/
 .playwright-cli/
+.worktrees/
 settings.local.json
+.claude/state/
+
+# Secrets
 .env
+.env.local
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+*.swp
+
+# Dependencies (should not exist here - this repo has no code)
+node_modules/

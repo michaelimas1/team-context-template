@@ -33,7 +33,6 @@ Present results as a clean markdown table grouped by domain. Use this structure:
 ### Knowledge & Learning
 | Skill | Say something like... | What it does |
 |-------|-----------------------|--------------|
-| `curious-intern` | "interview me", "fill gaps" | Knowledge extraction interview to fill doc gaps |
 | `retro` | "let's retro", "capture what we learned" | Captures learnings and commits them to the repo |
 ...
 
@@ -47,8 +46,9 @@ Present results as a clean markdown table grouped by domain. Use this structure:
 Group skills into domains based on what they do (use judgment for fit). Some generic groupings that work across team types:
 
 - **Daily Operations** - morning briefs, standups, status checks
-- **Knowledge & Learning** - interviews, retros, health checks, onboarding
+- **Knowledge & Learning** - retros, health checks, onboarding
 - **Task Management** - task creation, sprint workflows, board processing
+- **Repo Maintenance** - health checks, template upgrades, writing quality
 - **System-Specific** - skills tied to a particular system the team owns
 
 If the team has custom skills that don't fit these, create new domain groups as needed.

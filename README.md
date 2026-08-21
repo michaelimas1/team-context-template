@@ -1,31 +1,31 @@
 # Team Context
 
-> A Git repo that teaches Claude about your team, so every session starts with a teammate instead of a stranger.
+> A Git repo that teaches your AI coding agent about your team, so every session starts with a teammate instead of a stranger.
 
-[**Quickstart**](#quickstart) · [**Features**](#what-your-team-gets) · [**Tips**](#tips) · [**FAQ**](#faq) · [**Adoption Guide**](template/docs/QUICKSTART.md)
+[**Quickstart**](#quickstart) · [**What you get**](#what-your-team-gets) · [**Any tool, not just Claude**](#any-tool-not-just-claude) · [**Staying current**](#staying-current) · [**FAQ**](#faq) · [**Adoption guide**](template/QUICKSTART.md)
 
 ## Why AI assistants fail at real work
 
-AI models are already capable enough to run your sprint review, debug your alerts, prepare your QBR, or onboard a new hire. But most teams still use them for simple, isolated tasks. Why?
+AI models are already capable enough to run your sprint review, debug your alerts, prepare your QBR, or onboard a new hire. Most teams still use them for small, isolated tasks. Why?
 
 > **Because the bottleneck was never intelligence. It's context.**
 
-Every AI session starts as a blank slate. Try asking Claude to do something real for your team, and watch it stumble on the basics:
+Every session starts as a blank slate. Ask your agent to do something real for your team and watch it stumble on the basics:
 
-- ❓ What's the business objective of the project your team is working on?
-- ❓ Which monday board tracks your roadmap?
-- ❓ Who owns the analytics pipeline?
-- ❓ Which Slack channel handles escalations?
+- What's the business objective of the project your team is working on?
+- Which board tracks your roadmap?
+- Who owns the analytics pipeline?
+- Which Slack channel handles escalations?
 
-These aren't hard questions. Any teammate could answer them in seconds. But Claude can't - so before you can ask it to do anything meaningful, **you have to teach it your entire world. Every. Single. Session.**
+These aren't hard questions. Any teammate could answer them in seconds. Your agent can't, so before you can ask it to do anything meaningful, **you have to teach it your entire world. Every. Single. Session.**
 
 This repo takes a different approach: instead of documentation written *for humans* that AI happens to read, it's a knowledge base designed *for AI consumption* from the start. And it updates itself through use.
 
 ---
 
-## The Flywheel
+## The flywheel
 
-The obvious way to give Claude context is documentation. But we all know what happens to docs - they go stale in months, nobody maintains them, and they become a source of fiction.
+The obvious way to give an agent context is documentation. We all know what happens to docs: they go stale in months, nobody maintains them, and they become a source of fiction.
 
 Team Context solves this with one key insight: **the documentation updates itself through use.**
 
@@ -33,43 +33,47 @@ Team Context solves this with one key insight: **the documentation updates itsel
     🆕  New task (never done before)
     │
     ▼
-    🧑‍💻  You guide Claude through it,
+    🧑‍💻  You guide the agent through it,
     │   explaining where things live, correcting mistakes
     │
     ▼
     ✅  Task completed successfully
     │
     ▼
-    📝  Claude captures what it learned,
+    📝  The agent captures what it learned,
     │   updates the relevant doc or skill, opens a PR
     │
     ▼
     ⚡  Next time anyone does this task,
-    │   Claude executes it in seconds
+    │   the agent executes it in seconds
     │
     └────► 🔁
 ```
 
-The repo doesn't need a maintenance hero because doing real work IS the maintenance. Over time, effort drops and capability compounds.
+The repo doesn't need a maintenance hero because doing real work *is* the maintenance. Over time, effort drops and capability compounds.
 
-> 💡 **The key habit:** After any novel workflow, tell Claude to capture what you learned. It commits the knowledge to the repo so the whole team benefits. Skip this step and the flywheel stops.
+> **The key habit:** after any novel workflow, run `/retro`. The agent commits the knowledge so the whole team benefits. Skip this step and the flywheel stops.
+
+**The honest caveat:** this habit is the single point of failure in the whole design. People forget, especially at the end of a long task when they just want to be done. If adoption stalls, this is almost always why. See [making the flywheel stick](#making-the-flywheel-stick).
 
 ---
 
 ## What your team gets
 
-Out of the box, your team context comes with these skills:
-
 | Skill | What it does |
 |-------|-------------|
-| 👋 `/team-intro` | Team and project overview from the repo's own data - great for onboarding. |
-| ☀️ `/good-morning` | Daily standup - sprint tasks, Slack highlights, what needs attention. Just say "good morning." |
-| 📋 `/pm-story` | Structured monday task with full story - Why, What, Done When. |
-| 🎙️ `/curious-intern` | Claude interviews you to extract tribal knowledge, then commits it to the repo. |
-| 🔄 `/retro` | Captures learnings from any workflow and commits them back. This is the flywheel in action. |
-| 🩺 `/health-check` | Finds stale docs and knowledge gaps before they cause problems. |
+| 👋 `/team-intro` | Team and project overview built from the repo's own data. Good for onboarding. |
+| ☀️ `/good-morning` | Daily standup: sprint tasks, Slack highlights, what needs attention. Just say "good morning." |
+| 📋 `/pm-story` | A structured task with a real story: Why, What, Done When. |
+| 🔄 `/retro` | Captures learnings and commits them back. This is the flywheel in action. Say "interview me" and it runs the other way, interviewing you to fill gaps it already knows about. |
+| 🩺 `/health-check` | Finds stale docs, dead pointers, catalog drift, and context bloat before they cause wrong answers. |
+| ✂️ `/unslop` | Strips AI tells from anything the team publishes. |
+| ⬆️ `/upgrade-template` | Pulls improvements from this template into your repo without clobbering your content. |
+| 📇 `/list-skills` | Reads the skills directory live and shows what's available. |
 
-Teams typically build 5-15 custom skills on top of these within the first month.
+Plus a `/setup` wizard that fills in your team's details and then offers to delete itself.
+
+These are a starting point. The skills your team writes for its own workflows are where the real value shows up, and the template is designed to make that the path of least resistance.
 
 ---
 
@@ -82,136 +86,231 @@ git add -A && git commit -m "init: team context from template"
 claude
 ```
 
-Then say "set up my team context." The wizard fills in your team name, Slack channel, monday.com boards, and other details. Takes about 5 minutes.
+Then say **"set up my team context."** The wizard asks for your team name, Slack channel, board IDs, and a few other details, then fills in every placeholder. About five minutes.
 
-When it's done, say "good morning" for your first daily brief.
+When it's done, say **"good morning"** for your first daily brief.
 
-> **Requirements:** [Claude Code](https://claude.ai/code), [Node.js](https://nodejs.org) (for `npx`)
+> **Requirements:** [Claude Code](https://claude.ai/code) (or any agent that reads `AGENTS.md`), [Node.js](https://nodejs.org) for `npx`.
 
-We recommend naming your repo `{team-slug}-context` (e.g. `growth-context`, `platform-infra-context`). See [`docs/QUICKSTART.md`](template/docs/QUICKSTART.md) for the full adoption playbook.
+Name the repo `{team-slug}-context` (`growth-context`, `platform-infra-context`). Skills in other teams' repos assume that convention when they go looking for a neighbouring team's docs.
 
----
-
-## Principles
-
-The flywheel only works if the repo stays trustworthy. These principles prevent it from becoming another stale wiki:
-
-| | Principle | Why it matters |
-|---|----------|--------------|
-| 🔗 | **Pointers, not copies** | Link to dashboards, repos, and board IDs - never duplicate live data. The AI fetches the source of truth, so the repo can't go stale. |
-| 🎙️ | **Let the AI interview you** | Don't write docs from scratch. Tell Claude what you want to teach it and let it ask the right questions. The result is structured for AI, not humans. |
-| 🖥️ | **Treat the AI as a UI** | Every time you click through monday.com, Salesforce, or a dashboard - ask: "Can I turn this into a skill?" The skill is faster than the GUI. |
-| 🧹 | **Keep it clean** | A messy team context causes confident wrong answers. Run `/health-check` periodically. Kill dead skills rather than letting them rot. |
+See [`QUICKSTART.md`](template/QUICKSTART.md) for the full adoption playbook: first 30 minutes, first week, first month, decision trees, and a migration guide for existing Confluence or Notion docs.
 
 ---
 
 ## What's in the repo
 
 ```
-CLAUDE.md              always loaded - the map of your knowledge base
+CLAUDE.md              always loaded: the routing rules, hard stops, and team identity
+AGENTS.md              the same repo, for agents that aren't Claude Code
 references/            stable lookup data (IDs, contacts, board configs)
-systems/               architecture docs for systems your team owns or depends on
-.claude/skills/        automated workflows triggered by natural language
-docs/QUICKSTART.md     adoption playbook
+systems/               architecture docs for systems you own or depend on
+docs/                  point-in-time docs: designs, decisions, retros, weekly logs
+.claude/skills/        workflows triggered by natural language
+.github/workflows/     CI that keeps the above honest
 ```
 
-Claude loads only what's needed for the current task. Say "debug the analytics dashboard" and it reads that system doc. Say "good morning" and it checks your sprint board. Nothing is wasted.
+Every content folder carries an `index.md`: one line per file, split into Core and Optional. The agent reads the index, then opens the single file it needs. `CLAUDE.md` holds no catalogs at all, which is what keeps it a fixed size as the repo grows.
+
+Say "debug the analytics dashboard" and it reads that one system doc. Say "good morning" and it checks your board. Nothing else gets loaded.
 
 ---
 
-## Works for every team
+## Where knowledge goes
 
-This isn't limited to engineering. Any team with monday.com boards and Slack can use a team context.
+The repo mirrors an agent's memory, and routing by type is what keeps it from turning into a junk drawer:
 
-| Team type | Example "systems" you'd document |
-|-----------|--------------------------------|
-| Engineering | API services, CI/CD pipeline, data infrastructure |
-| Data / BI | dbt project, Snowflake schemas, data pipelines |
-| Sales | Salesforce pipeline, deal stages, quoting tool |
-| Marketing | HubSpot campaigns, content CMS, audience segments |
-| HR | SuccessFactors, recruiting pipeline, onboarding workflow |
-| Finance | NetSuite, forecasting models, expense system |
+| Type | What it is | Where it goes | How it ages |
+|------|-----------|---------------|-------------|
+| **Semantic** | Durable facts: system behavior, API quirks, failure modes, people, board IDs | `systems/`, `references/` | Corrected when reality changes |
+| **Procedural** | How you act: repeatable workflows | `.claude/skills/` | Revised when the workflow changes |
+| **Episodic** | What happened once: designs, decisions, retros | `docs/` | Superseded, never rewritten |
+| **In-flight** | Work happening right now | Your tracking board, not a file | Closed and forgotten |
+| **Personal** | One person's style or preference | Agent memory | Irrelevant to everyone else |
 
-The setup wizard adapts its questions based on your team type.
+The split that saves the most pain is semantic versus episodic. A system doc that says "as of March we plan to migrate" is worse than no doc at all: it reads as current and sends the next reader down a dead path. The plan belongs in `docs/designs/`. The system doc says only what is true now.
+
+---
+
+## Any tool, not just Claude
+
+A team context is structured files in a Git repo, so it isn't a bet on one vendor. The template ships adapters rather than just claiming portability:
+
+| File | Used by |
+|------|---------|
+| `CLAUDE.md` | Claude Code. The full description of how the repo behaves. |
+| `AGENTS.md` | Codex, Cursor, Aider, OpenCode, and anything else following the `AGENTS.md` convention. |
+| `.cursor/rules/team-context.mdc` | Cursor, always applied. |
+| `opencode.json` | OpenCode, including MCP server config. |
+| `.mcp.json`, `.cursor/mcp.json` | The same MCP servers, in each client's format. |
+
+`CLAUDE.md` holds the substance. Every other entry point holds **only the delta** and points back to it. That rule matters more than it looks: the fastest way to end up with an agent that contradicts itself is two files that both try to be the source of truth.
+
+Skills are Claude Code's format, but a `SKILL.md` is just Markdown with frontmatter. Other agents are told, in `AGENTS.md`, to open the file and follow it directly.
+
+---
+
+## Staying current
+
+`degit` copies files and drops the git history, which means your repo has no link back to this one. Improvements here would never reach you.
+
+`/upgrade-template` fixes that. It clones upstream, diffs against your repo, and sorts the result into three buckets: new files, changed files you never touched, and changed files you did. It applies the first two on your approval and never silently overwrites anything holding your team's knowledge. `/setup` pins the upstream commit in `.template-version` so later runs can tell what's actually new.
+
+Run it every few months, or when you hear the template got something you want.
+
+---
+
+## CI keeps it honest
+
+This is the part a wiki can't do. `.github/workflows/team-context-lint.yml` fails a PR that:
+
+- adds a doc without listing it in its folder's `index.md` (a file the agent never opens may as well not exist)
+- leaves a dead pointer in `CLAUDE.md`, `AGENTS.md`, or any `index.md`
+- pushes `CLAUDE.md` past its line budget, since it loads on every session forever
+- ships a skill whose frontmatter `name` doesn't match its directory, so it silently never routes
+- ships two skills claiming the same trigger phrase, which makes routing a coin flip
+- leaves an unfilled `{{PLACEHOLDER}}`
+
+Plus a pre-commit hook that blocks secrets (gitleaks if installed, pattern matching if not). It needs one command per clone to activate, and `/setup` runs it for you:
+
+```bash
+git config core.hooksPath .githooks
+```
+
+Staleness that CI can't see is `/health-check`'s job: review dates, template drift, unfilled TODOs, oversized skills, contradictory directives, and skills nobody has touched in six months.
+
+---
+
+## Principles
+
+The flywheel only works if the repo stays trustworthy. These are what stop it becoming another stale wiki:
+
+| Principle | Why it matters |
+|-----------|----------------|
+| **Pointers, not copies** | Link to dashboards, repos, and board IDs. Never duplicate live data. The agent fetches the source of truth, so the repo can't contradict it. |
+| **Let the AI interview you** | Don't write docs from scratch. Tell the agent what you want to teach it and let it ask. The result is structured for AI, not for a human skimming a wiki. |
+| **Treat the AI as a UI** | Every time you click through a board, a CRM, or a dashboard, ask: can this be a skill? The skill is faster than the GUI and it's the same every time. |
+| **One list, in one place** | A catalog duplicated in two files drifts within a month, and then the agent has two answers to the same question. |
+| **Keep it clean** | A messy team context causes confident wrong answers, which is worse than no context. Run `/health-check`. Kill dead skills instead of letting them rot. |
 
 ---
 
 ## Anti-patterns
 
-| | Don't | Why | Do instead |
-|---|-------|-----|------------|
-| 📚 | Write massive docs upfront | No immediate ROI, goes stale fast | Build incrementally through the flywheel |
-| 📎 | Copy code or data into the repo | Drifts from source, creates false confidence | Use pointers - repo paths, URLs, IDs |
-| 🧠 | Save system knowledge to memory | Only one person benefits, can't be reviewed | Commit to the repo via PR |
-| 🍂 | Let skills rot | Stale skills cause wrong actions with high confidence | Run `/health-check`, prune quarterly |
-| ⏭️ | Skip the retro | Breaks the flywheel, knowledge stays tribal | Always capture learnings after novel workflows |
-| 🏋️ | Overload CLAUDE.md | Wastes context window on every task | Put details in system docs and skills |
+| Don't | Why | Do instead |
+|-------|-----|------------|
+| Write massive docs upfront | No immediate ROI, goes stale fast | Build incrementally through the flywheel |
+| Copy code or data into the repo | Drifts from source, creates false confidence | Use pointers: repo paths, URLs, IDs |
+| Save system knowledge to agent memory | Only one person benefits, can't be reviewed | Commit to the repo via PR |
+| Put a growing list in `CLAUDE.md` | Costs every session forever, and grows without limit | Put the catalog in an `index.md`, leave a routing rule behind |
+| Track in-flight work as a file | Status snapshots rot in two weeks and still read as current | Track on the board, link from the system doc |
+| Let skills rot | Stale skills cause wrong actions with high confidence | Run `/health-check`, prune quarterly |
+| Skip the retro | Breaks the flywheel, knowledge stays tribal | Capture after every novel workflow |
 
 ---
 
-## Where does new knowledge go?
+## Making the flywheel stick
 
-| Content type | Location | Example |
-|-------------|----------|---------|
-| How the repo works, team identity | `CLAUDE.md` | Team name, Slack channel, board IDs |
-| System architecture, entry points | `systems/owned/*.md` | Service architecture, dashboard structure |
-| Systems we depend on | `systems/reference/*.md` | Shared platforms, upstream dependencies |
-| Stable lookup data | `references/*.md` | Slack channel IDs, monday.com column keys |
-| Repeatable workflows | `.claude/skills/*/SKILL.md` | Sprint review, board processing |
-| Code-level conventions | That code repo's `CLAUDE.md` | TypeScript patterns, SQL conventions |
-| User preferences | Memory | "I prefer ASCII diagrams" |
+The `/retro` habit is where adoption usually dies, so treat it as a process problem rather than a discipline problem:
+
+- **Put it on someone.** Rotate a "context gardener" weekly. Their only job is noticing what the team learned and making sure it landed.
+- **Attach it to something that already happens.** A standing five minutes at the end of sprint retro beats an intention to do it in the moment.
+- **Let the agent nag.** `CLAUDE.md` already instructs it to suggest `/retro` after a novel workflow. Take it up on that.
+- **Measure the leading indicator.** Count PRs into the context repo per week. If it's zero for a fortnight, the flywheel has stopped, whatever else the team says.
+
+If you want to go further, hooks can watch a session and surface capture-worthy moments at the *start* of the next one, when attention is fresh and nobody is trying to finish something. That mechanism exists (Anthropic's [auto-dream](https://claudefa.st/blog/guide/mechanics/auto-dream) is the reference implementation) and it's the most promising fix for the forgetting problem, but it isn't in this template yet.
+
+---
+
+## Works for every team
+
+This isn't limited to engineering. Any team with a tracking board and a Slack channel can use a team context.
+
+| Team type | Example "systems" you'd document |
+|-----------|--------------------------------|
+| Engineering | API services, CI/CD pipeline, data infrastructure |
+| Data / BI | dbt project, warehouse schemas, data pipelines |
+| Sales | CRM pipeline, deal stages, quoting tool |
+| Marketing | Campaign tooling, content CMS, audience segments |
+| HR | HRIS, recruiting pipeline, onboarding workflow |
+| Finance | ERP, forecasting models, expense system |
+
+The setup wizard adapts its questions to your team type, and skips the GitHub and PagerDuty questions for teams that don't need them.
+
+---
+
+## When not to use this
+
+- **You're one person.** Agent memory is simpler and you don't need PR review on your own notes.
+- **Your team has no repeated workflows.** The flywheel needs something to spin on. If every task is genuinely novel, there's nothing to capture.
+- **Nobody will own it for the first two weeks.** Without a champion this becomes an empty repo with a nice README, which is worse than not starting.
+
+---
+
+## Before you push
+
+The repo holds Slack IDs, board IDs, emails, escalation paths, and system architecture. That's internal information, so **make the repo private unless you've deliberately decided otherwise.**
+
+Even in a private repo: no tokens, no keys, no credentials, no customer data, and no copied production records. The pre-commit hook is a backstop for mistakes, not a license to try. Secrets in git history are effectively permanent.
 
 ---
 
 ## Tips
 
-### Create a shell alias for instant access
-
-Add a one-liner to your `~/.zshrc` (or `~/.bashrc`) so you can jump into your team context from anywhere:
+### A shell alias for instant access
 
 ```bash
 # ~/.zshrc
-alias yalla="cd ~/code/my-team-context && claude --dangerously-skip-permissions"
+alias yalla="cd ~/code/my-team-context && claude"
 ```
 
-Pick a name that feels natural ("yalla", "tc", your team name) and point the path to your team context repo. Now you can open a terminal, type `yalla`, and you're in a fully contextual Claude session - no navigation, no setup.
+Pick a name that feels natural, point it at your repo, and you're one word from a fully contextual session. Run `source ~/.zshrc` or open a new terminal afterwards.
 
-> After editing your shell config, run `source ~/.zshrc` or open a new terminal for the alias to take effect.
+If you add `--dangerously-skip-permissions`, understand what you're turning off first: the agent will no longer ask before mutating boards, sending Slack messages, or pushing. That's a reasonable trade in a repo with no code and good hard stops, and a bad one if you keep other work in the same session.
 
 ---
 
 ## FAQ
 
-### What if my team uses Cursor?
+### Why do I need this if agents have memory?
 
-A team context repo is just structured files in a Git repo. Any AI tool that can read files can benefit from it.
+Memory is siloed to one person. It can't be reviewed in a PR, audited for accuracy, corrected by a teammate who knows better, or read by the new hire on day one.
 
-Skills (`.claude/skills/`) are Claude Code-specific, but system docs (`systems/`), reference data (`references/`), and the knowledge structure in `CLAUDE.md` are tool-agnostic. Cursor, Windsurf, or any other AI tool can read these files and understand your team's systems, conventions, and workflows.
+Use memory for personal preferences ("I prefer ASCII diagrams"). Use the repo for everything the team should know. The template enforces this split rather than suggesting it: `CLAUDE.md` tells the agent that team knowledge in memory is a bug.
 
-### Why do I need this if agents have auto memory?
+### What if my team uses Cursor, or switches tools next year?
 
-Most AI tools now offer persistent memory - Claude Code has memory, Cursor has notes, others have similar features. These are useful for personal preferences ("I prefer ASCII diagrams", "always use TypeScript"), but they're siloed to one person. They can't be reviewed in a PR, audited for accuracy, or improved by the team.
+See [Any tool, not just Claude](#any-tool-not-just-claude). The adapters ship with the template. System docs, reference data, and `docs/` are plain Markdown and survive any tool change. Skills are Markdown too, so porting them is a formatting job, not a rewrite.
 
-A team context repo is the shared, version-controlled counterpart. Use memory for personal preferences. Use this repo for everything the team should know.
+### How does the agent avoid loading everything at once?
 
-### What if OpenClaw or another tool replaces Claude?
+Progressive disclosure, in four tiers:
 
-The team context repo is a foundation layer, not a Claude bet. System docs, reference data, and organizational knowledge are plain markdown files - they work with any AI tool that can read files. If you switch tools tomorrow, the knowledge stays.
+1. **`CLAUDE.md`** is always loaded. It routes; it holds no catalogs.
+2. **`index.md`** is one small read that names the right file in a folder.
+3. **The file itself** loads on demand: "check the analytics dashboard" opens one system doc.
+4. **Skill `knowledge/` files** load only inside the skill that needs them.
 
-Skills are the only Claude Code-specific part, and they're just markdown instructions. Porting them to another tool's format is straightforward.
+CI enforces the line budget that makes tier 1 work, because this is exactly the discipline that erodes first.
 
-### How does Claude avoid loading everything at once?
+### Won't this go stale like every other wiki?
 
-With a repo full of system docs, references, and skills, the AI could overwhelm its context window by loading everything. Instead, the repo uses **progressive disclosure** - it gives the AI a map, not a library:
+Partly, yes, and that's why `/health-check` exists and why review dates are checked. The difference is where the maintenance comes from. A wiki needs someone to decide to update it. Here the update is a byproduct of doing the work, and CI catches the structural decay that humans never notice.
 
-1. **`CLAUDE.md`** is always loaded. It tells Claude what this repo is and where specific knowledge lives.
-2. **Targeted files** are loaded on demand. "Check the analytics dashboard" causes Claude to read `systems/owned/analytics.md`. "Create a task" triggers the pm-story skill.
-3. **Deep knowledge** is loaded within skills. A skill's `SKILL.md` can reference additional `knowledge/` files, loaded only when that specific context is needed.
+Being honest about the failure mode: if the team stops running `/retro`, this becomes a wiki with better linting. The [flywheel section](#making-the-flywheel-stick) is about preventing that.
 
-The result: Claude gets exactly the context it needs for each task, nothing more.
+### How big should this get?
+
+Smaller than you think. Most candidates for inclusion should be rejected. Every line has to be a better answer than going back to the source, and if the board, the code, or a teammate is more current, the source wins. The repo's job is stable architecture and pointers, not live tracking.
 
 ---
 
 ## Learn more
 
-- [`docs/QUICKSTART.md`](template/docs/QUICKSTART.md) - full adoption playbook with decision trees, common pitfalls, and migration guide
+- [`QUICKSTART.md`](template/QUICKSTART.md) - adoption playbook: decision trees, common pitfalls, migration guide
+- [`PHILOSOPHY.md`](template/PHILOSOPHY.md) - why it's built this way and the principles that keep it healthy
+- [`CONTRIBUTING.md`](template/CONTRIBUTING.md) - hook setup and what CI will reject
+
+## License
+
+MIT. See [LICENSE](LICENSE). The `unslop` skill is adapted from [cursor/plugins](https://github.com/cursor/plugins) (MIT).

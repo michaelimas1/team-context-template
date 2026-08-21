@@ -155,8 +155,8 @@ Skip if updating an existing item.
 - Critical
 - Best Effort
 
-**System / Area** (optional - reads from the Systems Reference table in CLAUDE.md):
-<!-- Systems are auto-populated from CLAUDE.md. If none match, use: -->
+**System / Area** (optional - resolve the system from `systems/owned/index.md`):
+<!-- Systems are auto-populated from systems/owned/index.md. If none match, use: -->
 - Other / None
 
 3. If owner = "Someone else": follow up with `list_users_and_teams` to look up their ID.

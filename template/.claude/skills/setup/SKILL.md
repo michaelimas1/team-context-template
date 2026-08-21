@@ -12,10 +12,10 @@ This skill walks you through setting up your team's context. It replaces all the
 First, scan for unfilled placeholders:
 
 ```bash
-grep -r '{{' --include='*.md' --include='*.json' . | grep -v node_modules | grep -v '.git/' | grep -v '_example' | head -30
+grep -r '{{' --include='*.md' --include='*.json' --include='*.mdc' . | grep -v node_modules | grep -v '.git/' | grep -v '_example' | head -30
 ```
 
-If NO `{{` patterns found: tell the user setup is already complete. Suggest `/health-check` to verify everything looks good, or `/curious-intern` to start filling in knowledge gaps.
+If NO `{{` patterns found: tell the user setup is already complete. Suggest `/health-check` to verify everything looks good, or `/retro` in mine-me mode ("interview me") to start filling in knowledge gaps.
 
 If placeholders are found: continue to Step 1.
 
@@ -183,6 +183,8 @@ Files to process:
 - `references/other_teams.md`
 - `.claude/skills/good-morning/SKILL.md`
 - `.claude/skills/pm-story/SKILL.md`
+- `AGENTS.md`
+- `.cursor/rules/team-context.mdc`
 
 ### 5b-extra. Enable pr-ship plugin for engineering/data-bi teams
 
@@ -194,13 +196,17 @@ For **engineering** and **data-bi** team types only, add the `pr-ship` plugin to
 
 Add this to the `enabledPlugins` object. Skip this for all other team types.
 
-### 5c. Populate the Systems Reference table in CLAUDE.md
+### 5c. Populate the systems catalog
 
-For each system the user listed, add a row to the owned systems table:
+For each system the user listed, add a line to `systems/owned/index.md` under `## Core`:
 
 ```markdown
-| System Name | `systems/owned/system-slug.md` |
+- [System Name](system-slug.md): one line on what it does and why the team owns it.
 ```
+
+**Do not add a systems table to `CLAUDE.md`.** The catalog lives in `index.md` precisely so
+that `CLAUDE.md` stays a fixed size as the repo grows. CI enforces both the catalog parity and
+the `CLAUDE.md` line budget.
 
 ### 5d. Populate the Code Repo table in CLAUDE.md
 
@@ -229,7 +235,7 @@ For each owned system, create `systems/owned/<slug>.md` using the full template 
 > One-liner from the interview
 
 ## Overview
-[To be filled in - tell Claude "teach me about [System Name]" or run /curious-intern]
+[To be filled in - tell Claude "teach me about [System Name]" or run /retro and say "interview me"]
 
 ## How Claude Works With This
 | Action | How |
@@ -263,7 +269,10 @@ For each owned system, create `systems/owned/<slug>.md` using the full template 
 - **Alerts:** [To be filled in]
 ```
 
-Set `last-reviewed` to today's date.
+Set `last-reviewed` to today's date. Get it with `date +%F` rather than guessing.
+
+**Add every stub you create to `systems/owned/index.md`** in the same step. A doc missing from
+the catalog is a doc the agent never opens, and CI will fail the first PR that touches it.
 
 Adjust the system doc content based on team type:
 - **Engineering teams:** Use "Repos" section, "Deploy" in How Claude Works With This
@@ -295,13 +304,35 @@ Use `AskUserQuestion` to confirm.
 Replace `README.md` with the post-setup version from `.claude/skills/setup/README-INSTANCE.md`:
 1. Read `README-INSTANCE.md`
 2. Replace all `{{PLACEHOLDER}}` values in it (same as other files)
-3. Populate the Skills table with the 7 post-setup skills (not setup itself)
-4. Populate the Systems table with any system stubs created
+3. Populate the Skills table from the live skills directory (every skill except `setup`
+   itself). Read the directory rather than typing a list from memory, so the README can't drift
+   from what actually ships.
+4. Link to `systems/owned/index.md` rather than restating the systems list
 5. Write the result to `README.md`, replacing the pitch README
 
 ---
 
-## Step 7: Commit
+## Step 7: Activate the git hooks and pin the template version
+
+The repo ships a pre-commit secret scanner, but git ignores it until someone points at it. Do
+this before the first commit, and tell the user it is per-clone, so teammates need it too:
+
+```bash
+git config core.hooksPath .githooks
+```
+
+Record which upstream template commit this repo came from, so `/upgrade-template` can tell what
+is actually new later:
+
+```bash
+git ls-remote https://github.com/michaelimas1/team-context-template.git HEAD \
+  | cut -f1 > .template-version
+```
+
+If the network call fails, write `unknown` and move on. It degrades the upgrade path, it does
+not block setup.
+
+## Step 8: Commit
 
 ```bash
 git add -A
@@ -310,25 +341,27 @@ git commit -m "init: set up team context for [team name]"
 
 ---
 
-## Step 8: What's Next
+## Step 9: What's Next
 
 ```
 Your team context is ready! Here's what to do next:
 
 - [ ] Try it: say "good morning" for your first morning brief
 - [ ] Say "teach me about [your most critical system]" to write your first real system doc
-- [ ] Run /curious-intern when you have 15 min to fill knowledge gaps
+- [ ] Run /retro and say "interview me" when you have 15 min to fill knowledge gaps
 - [ ] Fill in references/monday_boards.md with your board column keys
 - [ ] Fill in references/other_teams.md with teams you work with
 - [ ] Push to GitHub and share with your team
-- [ ] Read docs/QUICKSTART.md for the full adoption playbook
+- [ ] Tell teammates to run `git config core.hooksPath .githooks` after they clone
+- [ ] Read QUICKSTART.md for the full adoption playbook
 
 Pro tip: After any new workflow, say /retro to capture what you learned.
+Every few months, run /upgrade-template to pull improvements from upstream.
 ```
 
 ---
 
-## Step 9: Self-Destruct (Optional)
+## Step 10: Self-Destruct (Optional)
 
 Ask: "Want me to remove the /setup skill? You won't need it again."
 

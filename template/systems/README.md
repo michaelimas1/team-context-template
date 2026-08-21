@@ -20,23 +20,14 @@ Maps of systems relevant to your team. Split into two categories:
 
 These are **maps, not manuals** - detailed docs and skills live in each system's own repo. Only add what's useful to know regardless of which codebase you're in.
 
-## Owned Systems
+## The Catalogs
 
-Systems the team is responsible for building, operating, or maintaining.
+The list of systems lives in `owned/index.md` and `reference/index.md`, not here. This file
+explains *how to write* a system doc; the index files say *which ones exist*.
 
-<!-- Add your systems here. Group by domain if you have many. Example: -->
-<!-- | System | Criticality | Notes | -->
-<!-- |--------|-------------|-------| -->
-<!-- | [Service Name](owned/service-name.md) | High | Brief note | -->
-
-## Reference Systems
-
-Systems you integrate with or depend on but don't own.
-
-<!-- Add systems you depend on. Example: -->
-<!-- | System | Owner | Why it matters | -->
-<!-- |--------|-------|----------------| -->
-<!-- | [External Service](reference/external-service.md) | Other Team | Brief explanation | -->
+Keeping the list in exactly one place is deliberate. A catalog duplicated across two files
+drifts within a month, and the agent then has two answers to "what do we own." Every new system
+doc must be added to its folder's `index.md` in the same PR. CI fails the PR otherwise.
 
 ## Templates
 
@@ -144,12 +135,14 @@ What this system does and why the team is involved (1-2 sentences).
 ### Compliance Checklist
 
 Before merging a system doc PR, verify:
+- [ ] Listed in the folder's `index.md`, under Core or Optional, with a one-line summary
 - [ ] Has `<!-- last-reviewed: YYYY-MM-DD -->` on first line of the file
 - [ ] Follows the correct template (full or light based on investment state)
 - [ ] Has "How Claude Works With This" section with make changes / investigate / deploy
 - [ ] No TODO or placeholder comments left unfilled
 - [ ] Pointers section has actual links (not empty bullets)
 - [ ] Related Systems lists upstream and downstream
+- [ ] Describes what is true *now*. Plans and rationale belong in `docs/designs/`, not here
 
 ## Examples
 
