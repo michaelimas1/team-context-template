@@ -1,0 +1,38 @@
+---
+description: {{TEAM_NAME}} team context - how Cursor agents should use this repo
+alwaysApply: true
+---
+
+# {{TEAM_NAME}} Team Context - Cursor Adapter
+
+This repo is the team's **context layer**: a version-controlled knowledge base for AI-assisted
+team work. It contains skills, system docs, and reference data. **No application code.**
+
+## Source of truth
+
+- **`CLAUDE.md`** is the most complete description of how this repo behaves. **`AGENTS.md`**
+  holds the deltas for non-Claude clients. Read the relevant section before acting on team
+  workflow, roadmap process, system knowledge, skills, or PR conventions.
+- **Progressive disclosure:** load files on demand once the topic is clear, don't preload
+  everything. Start from the `index.md` in `references/`, `systems/owned/`,
+  `systems/reference/`, or `docs/`.
+
+## Skills
+
+Workflow playbooks live in `.claude/skills/<name>/SKILL.md`. When the user invokes a
+slash-style command (`/pm-story`, `/retro`, `/health-check`, `/good-morning`, …) or matches its
+intent, open the matching `SKILL.md` and follow it as the workflow source of truth. If a skill
+needs a Claude-only plugin or MCP tool unavailable here, explain the gap and use the closest
+connector, CLI, or manual fallback.
+
+## Hard stops
+
+- Confirm before mutating external systems (monday, Slack, PagerDuty, production data, GitHub
+  remotes) unless an invoked skill says the action is already authorized.
+- Task creation and updates go through `/pm-story`. Don't call the monday API directly.
+- Never put tokens, API keys, or credentials in commits or PR descriptions.
+
+## Building product code
+
+No app code lives here. If asked to build, fix, or debug a system, use the owning code repo
+(see the routing table in `CLAUDE.md`) and work there.

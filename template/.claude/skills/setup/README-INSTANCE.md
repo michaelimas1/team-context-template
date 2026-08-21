@@ -23,16 +23,18 @@ Open Claude Code in this repo and say any of these:
 | `pm-story` | "create a task", "write a story", "document this task" | Structured task creation grounded in system context |
 | `retro` | "let's retro", "capture what we learned" | Self-learning: captures knowledge, commits to repo |
 | `health-check` | "health check", "stale docs" | Staleness detection for system docs and references |
-| `curious-intern` | "interview me", "fill gaps", "brain dump" | Knowledge extraction interview to fill doc gaps |
 | `team-intro` | "tell me about the team", "onboard me" | Team and project overview |
 | `list-skills` | "what skills do you have", "list skills" | Show all available skills |
-<!-- Add custom skills here as you create them -->
+| `unslop` | applied automatically when writing | Strips AI tells from anything we publish |
+| `upgrade-template` | "upgrade template", "pull template changes" | Pulls upstream template improvements without clobbering our content |
+<!-- Add custom skills here as you create them. Keep trigger phrases disjoint from the ones
+     above: two skills claiming the same phrase makes routing a coin flip, and CI rejects it. -->
 
 ## Systems We Own
 
-| System | Doc |
-|--------|-----|
-<!-- Systems are populated during setup and as you document more -->
+The catalog lives in [`systems/owned/index.md`](systems/owned/index.md), and the systems we
+depend on but don't own are in [`systems/reference/index.md`](systems/reference/index.md).
+It is not repeated here on purpose: one list in one place is the only kind that stays true.
 
 See `systems/README.md` for doc templates. Say "teach me about [system name]" to write a new one.
 
@@ -63,7 +65,10 @@ Claude loads only what's needed for the current task. Details in `PHILOSOPHY.md`
 
 ## Adoption Guide
 
-See `docs/QUICKSTART.md` for the full playbook: first 30 minutes, first week, first month, decision trees, and common pitfalls.
+New teammate cloning this repo? Run `git config core.hooksPath .githooks` once to turn on the
+secret-scanning pre-commit hook, then see `CONTRIBUTING.md`.
+
+See `QUICKSTART.md` for the full playbook: first 30 minutes, first week, first month, decision trees, and common pitfalls.
 
 <details>
 <summary>Git hooks setup</summary>

@@ -5,8 +5,10 @@ on:
     paths:
       - 'systems/**'
       - 'references/**'
+      - 'docs/**'
       - '.claude/skills/**'
       - 'CLAUDE.md'
+      - 'AGENTS.md'
 
 jobs:
   lint:
@@ -23,12 +25,20 @@ jobs:
               echo "::error file=$f::Missing YAML frontmatter (must start with ---)"
               failed=1
             fi
-            if ! grep -q '^name:' "$f"; then
-              echo "::error file=$f::Missing 'name:' in frontmatter"
-              failed=1
-            fi
-            if ! grep -q '^description:' "$f"; then
-              echo "::error file=$f::Missing 'description:' in frontmatter"
+            grep -q '^name:' "$f" || { echo "::error file=$f::Missing 'name:' in frontmatter"; failed=1; }
+            grep -q '^description:' "$f" || { echo "::error file=$f::Missing 'description:' in frontmatter"; failed=1; }
+          done
+          exit $failed
+
+      - name: Skill name must match its directory
+        run: |
+          failed=0
+          for f in .claude/skills/*/SKILL.md; do
+            [ -f "$f" ] || continue
+            dir=$(basename "$(dirname "$f")")
+            name=$(sed -n 's/^name:[[:space:]]*//p' "$f" | head -1 | tr -d '"'"'"' ')
+            if [ "$dir" != "$name" ]; then
+              echo "::error file=$f::frontmatter name '$name' does not match directory '$dir' - the skill will not route"
               failed=1
             fi
           done
@@ -37,7 +47,7 @@ jobs:
       - name: No unfilled placeholders
         run: |
           failed=0
-          hits=$(grep -rn '{{' --include='*.md' --include='*.json' . \
+          hits=$(grep -rn '{{' --include='*.md' --include='*.json' --include='*.mdc' . \
             | grep -v '.git/' \
             | grep -v '_example' \
             | grep -v '.claude/skills/setup/' \
@@ -51,6 +61,102 @@ jobs:
           fi
           exit $failed
 
+      - name: Catalog parity (every doc is listed in its folder index.md)
+        run: |
+          rc=0
+          for dir in systems/owned systems/reference references; do
+            idx="$dir/index.md"
+            if [ ! -f "$idx" ]; then echo "::error::missing catalog $idx"; rc=1; continue; fi
+            for f in "$dir"/*.md; do
+              [ -f "$f" ] || continue
+              base=$(basename "$f")
+              case "$base" in index.md|README.md|_example-*) continue;; esac
+              grep -qF "($base)" "$idx" || { echo "::error file=$f::not listed in $idx - add it to the catalog"; rc=1; }
+            done
+          done
+          exit $rc
+
+      - name: No dead pointers (index.md links + CLAUDE.md/AGENTS.md paths resolve)
+        run: |
+          python3 - <<'PY'
+          import os, re, sys
+
+          # HTML comments hold illustrative examples, not real pointers. Strip them first.
+          strip = lambda t: re.sub(r'<!--.*?-->', '', t, flags=re.S)
+          read = lambda p: strip(open(p, encoding='utf-8').read())
+
+          rc = 0
+          for idx in ('systems/owned/index.md', 'systems/reference/index.md',
+                      'references/index.md', 'docs/index.md'):
+              if not os.path.isfile(idx):
+                  continue
+              d = os.path.dirname(idx)
+              for rel in re.findall(r'\]\(([a-zA-Z0-9/_.-]+)\)', read(idx)):
+                  if not os.path.exists(os.path.join(d, rel)):
+                      print(f"::error file={idx}::dead catalog link: {rel}")
+                      rc = 1
+
+          for f in ('CLAUDE.md', 'AGENTS.md'):
+              if not os.path.isfile(f):
+                  continue
+              for p in sorted(set(re.findall(r'(?:systems|references|docs)/[a-zA-Z0-9/_.-]+\.md', read(f)))):
+                  if not os.path.isfile(p):
+                      print(f"::error file={f}::dead pointer: {p}")
+                      rc = 1
+          sys.exit(rc)
+          PY
+
+      - name: Context budget (CLAUDE.md loads on every session)
+        run: |
+          rc=0
+          limit=160
+          n=$(wc -l < CLAUDE.md)
+          echo "CLAUDE.md: $n lines (budget $limit)"
+          if [ "$n" -gt "$limit" ]; then
+            echo "::error file=CLAUDE.md::$n lines exceeds the $limit-line budget. Move catalogs to an index.md and keep only routing rules here."
+            rc=1
+          fi
+          # Skills over 250 lines are a warning, not a failure - some genuinely need the length.
+          find .claude/skills -name 'SKILL.md' -print0 \
+            | xargs -0 wc -l 2>/dev/null | sort -rn \
+            | awk '$1 > 250 && $2 != "total" { print "::warning file=" $2 "::" $1 " lines - consider splitting reference content into references/<topic>.md" }'
+          exit $rc
+
+      - name: No duplicate skill trigger phrases
+        run: |
+          python3 - <<'PY'
+          import glob, re, sys, collections
+
+          def description(path):
+              """Return the frontmatter description as a plain string, or ''."""
+              text = open(path, encoding='utf-8').read()
+              m = re.match(r'---\n(.*?)\n---', text, re.S)
+              if not m:
+                  return ''
+              # description: value, continuing over wrapped lines until the next top-level key
+              d = re.search(r'^description:[ \t]*(.*?)(?=^[A-Za-z_-]+:|\Z)',
+                            m.group(1) + '\n', re.S | re.M)
+              if not d:
+                  return ''
+              val = ' '.join(d.group(1).split())
+              if len(val) > 1 and val[0] == val[-1] == '"':
+                  val = val[1:-1]
+              return val.replace('\\"', '"')
+
+          trig = collections.defaultdict(set)
+          for f in sorted(glob.glob('.claude/skills/*/SKILL.md')):
+              for phrase in re.findall(r'"([^"]{3,60})"', description(f)):
+                  trig[phrase.strip().lower()].add(f)
+
+          rc = 0
+          for phrase, files in sorted(trig.items()):
+              if len(files) > 1:
+                  print(f"::error::trigger phrase {phrase!r} is claimed by "
+                        f"{', '.join(sorted(files))} - routing becomes a coin flip")
+                  rc = 1
+          sys.exit(rc)
+          PY
+
       - name: No binary files in repo root
         run: |
           failed=0
@@ -61,4 +167,3 @@ jobs:
             fi
           done
           exit $failed
-

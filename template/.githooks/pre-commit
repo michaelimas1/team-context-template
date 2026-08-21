@@ -20,7 +20,7 @@ if command -v gitleaks &>/dev/null; then
     if ! gitleaks protect --staged --no-banner --exit-code 1 2>&1; then
         echo ""
         echo "=========================================================="
-        echo "  SECRET DETECTED — commit blocked by pre-commit hook"
+        echo "  SECRET DETECTED - commit blocked by pre-commit hook"
         echo "=========================================================="
         echo ""
         echo "gitleaks found potential secrets in your staged files."
@@ -35,7 +35,7 @@ fi
 # ---------------------------------------------------------------------------
 # Option B: grep-based fallback
 # ---------------------------------------------------------------------------
-echo "[pre-commit] gitleaks not found — running basic secret pattern check..."
+echo "[pre-commit] gitleaks not found, running basic secret pattern check..."
 
 # Patterns that look like hardcoded secrets.
 # Each entry is a label followed by a tab and an extended-grep pattern.
@@ -84,7 +84,7 @@ done
 if [ "$FOUND" -eq 1 ]; then
     echo ""
     echo "=========================================================="
-    echo "  SECRET DETECTED — commit blocked by pre-commit hook"
+    echo "  SECRET DETECTED - commit blocked by pre-commit hook"
     echo "=========================================================="
     echo ""
     echo "Potential secrets found in staged files:"

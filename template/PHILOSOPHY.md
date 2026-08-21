@@ -31,10 +31,28 @@ Every time you find yourself clicking through a web interface - monday.com board
 
 A messy team context is worse than none - it causes hallucinations and wrong answers with high confidence. Maintenance rules:
 
-- **RALPH lifecycle:** Review, Audit, Learn, Prune, Handoff (see `docs/QUICKSTART.md` for details)
+- **RALPH lifecycle:** Review, Audit, Learn, Prune, Handoff (see `QUICKSTART.md` for details)
 - **Schema compliance:** System docs follow templates (see `systems/README.md`). Don't let stubs accumulate.
 - **Run `/health-check` periodically** to find stale docs, unfilled TODOs, and template drift
 - **Kill dead skills** rather than leaving them to pollute routing
+
+### 6. Route by Memory Type
+
+The repo mirrors an agent's memory, and the split is what keeps it from accreting orphans:
+
+| Type | What it is | Where it lives | How it ages |
+|------|-----------|----------------|-------------|
+| **Semantic** | Durable facts: system behavior, API quirks, failure modes, people, board IDs | `systems/**`, `references/**` | Gets *corrected* when reality changes |
+| **Procedural** | How we act: repeatable workflows | `.claude/skills/**` | Gets *revised* when the workflow changes |
+| **Episodic** | What happened at a point in time: designs, decisions, retros, weekly logs | `docs/**` | Gets *superseded*, never rewritten |
+| **In-flight** | Work currently being done | The tracking board, not a file | Closed and forgotten |
+| **Personal** | One user's style or preference | Memory | Irrelevant to everyone else |
+
+The distinction that saves the most pain is semantic versus episodic. A system doc that says
+"as of March we plan to migrate" is worse than no doc: it reads as current and sends the next
+reader down a dead path. The plan belongs in `docs/designs/`; the system doc says only what is
+true now. When the migration ships, the design doc gets marked as-built and the system doc gets
+corrected. Neither pretends to be the other.
 
 ## Anti-Patterns
 
@@ -46,6 +64,13 @@ A messy team context is worse than none - it causes hallucinations and wrong ans
 | Let skills rot | Stale skills cause wrong actions with high confidence | Run `/health-check`, prune quarterly |
 | Skip the retro | Breaks the flywheel, knowledge stays tribal | Always capture learnings after novel workflows |
 | Overload CLAUDE.md | Wastes context window on every task | Put details in subsystem files |
+| Put a catalog in CLAUDE.md (a table that grows as the repo grows: systems, skills, plugins) | Every new member means editing CLAUDE.md, and it costs every session forever | Put the catalog in the folder's `index.md`; leave one routing rule in CLAUDE.md keyed on the task or symptom, not one row per member |
+| Two skills claiming the same trigger phrase | Routing becomes a coin flip, and the loser looks broken | Merge them, or narrow one description until the phrases are disjoint |
+| Track in-flight work as a file | Status snapshots rot in two weeks and read as current | Track on the board; the repo holds stable architecture and pointers |
+
+**The test for the catalog anti-pattern:** would adding the next system, skill, or plugin mean
+editing `CLAUDE.md`? Then it is a catalog, not a routing rule. Routing rules are fixed-size;
+catalogs are not. CI enforces the resulting line budget.
 
 ## How Agents Navigate This Repo Efficiently
 
@@ -56,13 +81,17 @@ The answer is **progressive disclosure** - give the AI a map, not a library.
 ```
 1. CLAUDE.md (always loaded)
    - Tells Claude what this repo is and how it's structured
-   - Points to where specific knowledge lives
+   - Routes to the right index.md; holds no catalogs of its own
 
-2. Targeted files (loaded on demand)
+2. index.md (one small read, on demand)
+   - The catalog for one folder: a link plus a one-line summary per file
+   - Lets the agent pick the one file it needs without reading the folder
+
+3. Targeted files (loaded on demand)
    - "Check the analytics dashboard" -> Claude reads systems/owned/analytics.md
    - "Create a task" -> skill triggers, loads its SKILL.md
 
-3. Deep knowledge (loaded within skills)
+4. Deep knowledge (loaded within skills)
    - SKILL.md says "for this system, read knowledge/system-specific.md"
    - Only loaded when the specific context is needed
 ```
@@ -74,10 +103,13 @@ The result: Claude gets exactly the context it needs for each task, nothing more
 | Content type | Location | Example |
 |-------------|----------|---------|
 | How the repo works, team identity | `CLAUDE.md` | Team name, Slack channel, board IDs |
+| Non-Claude client deltas only | `AGENTS.md`, `.cursor/rules/` | "Skills are plain Markdown here" |
 | System architecture, entry points | `systems/owned/*.md` | Service architecture, dashboard structure |
 | Systems we depend on | `systems/reference/*.md` | Shared platforms, upstream dependencies |
 | Stable lookup data | `references/*.md` | Slack channel IDs, monday.com column keys |
+| The catalog of any content folder | That folder's `index.md` | One line per file, split Core / Optional |
 | Repeatable workflows | `.claude/skills/*/SKILL.md` | Sprint review, board processing |
 | Heavy reference within a skill | `.claude/skills/*/knowledge/*.md` | System-specific queries or configs |
+| Designs, decisions, retros, weekly logs | `docs/**` | "Why we chose X over Y, March 2026" |
 | Code-level conventions | That code's repo `CLAUDE.md` | TypeScript patterns, SQL conventions |
 | User preferences | Memory | "I prefer ASCII diagrams" |
